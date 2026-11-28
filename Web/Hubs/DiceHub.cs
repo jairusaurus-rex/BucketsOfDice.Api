@@ -27,6 +27,7 @@ public class DiceHub : Hub
         Context.Items["UserName"] = userName;
 
         await Groups.AddToGroupAsync(Context.ConnectionId, room.ToString());
+        await Clients.Caller.SendAsync("ReceiveHistory", _messageHistory.GetRecent(room));
         await base.OnConnectedAsync();
     }
 
