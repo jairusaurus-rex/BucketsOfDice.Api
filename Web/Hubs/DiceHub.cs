@@ -27,11 +27,6 @@ public class DiceHub : Hub
         Context.Items["UserName"] = userName;
 
         await Groups.AddToGroupAsync(Context.ConnectionId, room.ToString());
-
-        var joinMessage = CreateEnteredChatMessage(userName);
-        _messageHistory.Add(room, joinMessage);
-        await Clients.Group(room.ToString()).SendAsync("ReceiveMessage", joinMessage);
-        await Clients.Caller.SendAsync("ReceiveHistory", _messageHistory.GetRecent(room));
         await base.OnConnectedAsync();
     }
 
@@ -98,19 +93,6 @@ public class DiceHub : Hub
         }
 
         throw new HubException("Message content is invalid.");
-    }
-
-    private static MessageDto CreateEnteredChatMessage(string userName)
-    {
-        return new MessageDto
-        {
-            Id = Guid.NewGuid().ToString(),
-            Type = "text",
-            Content = JsonSerializer.SerializeToElement(new { text = $"🚀 {userName} has entered the chat" }),
-            Timestamp = DateTimeOffset.UtcNow.ToString("O"),
-            UserId = userName,
-            UserName = userName
-        };
     }
 
     private static T? DeserializeContent<T>(JsonElement content)
